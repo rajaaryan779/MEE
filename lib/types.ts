@@ -1,4 +1,5 @@
 export interface Lead {
+  owner_id: string
   place_id: string
   business_name: string
   category: string | null
@@ -54,6 +55,7 @@ export interface Lead {
 
 export interface LeadOutreach {
   id: string
+  owner_id: string
   place_id: string
   profile_id: string | null
   channel: "email" | "linkedin" | "whatsapp"
@@ -73,6 +75,7 @@ export interface LeadOutreach {
 
 export interface SenderProfile {
   id: string
+  owner_id: string
   profile_name: string
   owner_name: string
   company_name: string
