@@ -50,11 +50,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Authorization",
-              "value": "Bearer YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "Bearer YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Content-Type",
@@ -68,7 +68,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ place_id: $json.place_id, status: 'running', triggered_by: 'manual' }) }}",
+        "jsonBody": "={{ JSON.stringify({ place_id: $json.place_id, status: 'running', triggered_by: 'manual', owner_id: (($('Webhook Trigger').first().json.body && $('Webhook Trigger').first().json.body.owner_id) || null) }) }}",
         "options": {
           "timeout": 10000
         }
@@ -310,11 +310,11 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Authorization",
-              "value": "Bearer YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "Bearer YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Content-Type",
@@ -515,9 +515,5 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "staticData": null,
-  "pinData": {},
-  "versionId": "",
-  "triggerCount": 0,
-  "tags": []
+  "pinData": {}
 }

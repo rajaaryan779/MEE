@@ -40,17 +40,17 @@
         300
       ],
       "parameters": {
-        "url": "={{ 'https://YOUR_SUPABASE_PROJECT_REF.supabase.co/rest/v1/sender_profiles?id=eq.' + $('Validate Inputs').first().json.profile_id + '&select=*' }}",
+        "url": "={{ 'https://YOUR_SUPABASE_PROJECT_REF.supabase.co/rest/v1/sender_profiles?id=eq.' + $('Validate Inputs').first().json.profile_id + '&owner_id=eq.' + (($('Webhook Trigger').first().json.body && $('Webhook Trigger').first().json.body.owner_id) || '') + '&select=*' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "apikey",
-              "value": "YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Authorization",
-              "value": "Bearer YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "Bearer YOUR_SUPABASE_SERVICE_ROLE_KEY"
             }
           ]
         },
@@ -69,17 +69,17 @@
         300
       ],
       "parameters": {
-        "url": "={{ (function() { var params = $('Validate Inputs').first().json; var base = 'https://YOUR_SUPABASE_PROJECT_REF.supabase.co/rest/v1/leads_full?select=place_id,business_name,category,city,state,phone,website,google_rating,review_count,maps_description,email,website_phone,owner_name,linkedin_profiles,company_description,linkedin,facebook,instagram,twitter'; if (params.place_ids && params.place_ids.length > 0) { return base + '&place_id=in.(' + params.place_ids.join(',') + ')'; } return base + '&crawl_status=not.is.null&order=scraped_at.desc&limit=50'; })() }}",
+        "url": "={{ (function() { var params = $('Validate Inputs').first().json; var base = 'https://YOUR_SUPABASE_PROJECT_REF.supabase.co/rest/v1/leads_full?select=place_id,business_name,category,city,state,phone,website,google_rating,review_count,maps_description,email,website_phone,owner_name,linkedin_profiles,company_description,linkedin,facebook,instagram,twitter&owner_id=eq.' + (($('Webhook Trigger').first().json.body && $('Webhook Trigger').first().json.body.owner_id) || '') + '; if (params.place_ids && params.place_ids.length > 0) { return base + '&place_id=in.(' + params.place_ids.join(',') + ')'; } return base + '&crawl_status=not.is.null&order=scraped_at.desc&limit=50'; })() }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "apikey",
-              "value": "YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Authorization",
-              "value": "Bearer YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "Bearer YOUR_SUPABASE_SERVICE_ROLE_KEY"
             }
           ]
         },
@@ -179,17 +179,17 @@
       "continueOnFail": true,
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR_SUPABASE_PROJECT_REF.supabase.co/rest/v1/lead_outreach",
+        "url": "https://YOUR_SUPABASE_PROJECT_REF.supabase.co/rest/v1/lead_outreach?on_conflict=owner_id,place_id,profile_id,channel",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "apikey",
-              "value": "YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Authorization",
-              "value": "Bearer YOUR_SUPABASE_PUBLISHABLE_KEY"
+              "value": "Bearer YOUR_SUPABASE_SERVICE_ROLE_KEY"
             },
             {
               "name": "Content-Type",
@@ -203,7 +203,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ place_id: $json.place_id, profile_id: $json.profile_id, channel: $json.channel, tone: $json.tone, subject_line: $json.subject_line, message_body: $json.message_body, linkedin_connection_note: $json.linkedin_connection_note, whatsapp_link: $json.whatsapp_link, personalization_score: $json.personalization_score, personalization_notes: $json.personalization_notes, status: $json.status, model_used: $json.model_used }) }}",
+        "jsonBody": "={{ JSON.stringify({ owner_id: (($('Webhook Trigger').first().json.body && $('Webhook Trigger').first().json.body.owner_id) || null), place_id: $json.place_id, profile_id: $json.profile_id, channel: $json.channel, tone: $json.tone, subject_line: $json.subject_line, message_body: $json.message_body, linkedin_connection_note: $json.linkedin_connection_note, whatsapp_link: $json.whatsapp_link, personalization_score: $json.personalization_score, personalization_notes: $json.personalization_notes, status: $json.status, model_used: $json.model_used }) }}",
         "options": {
           "timeout": 10000
         }
@@ -247,7 +247,7 @@
       "disabled": true,
       "notes": "DORMANT — enable this + Gmail Send when ready to send. Splits the messages summary into one item per email lead.",
       "parameters": {
-        "jsCode": "// [DORMANT] Splits outreach summary into one item per email lead\n// Enable this node + Gmail Send (Dormant) when ready to send\nvar data = $input.first().json;\nvar emailMessages = (data.messages || []).filter(function(m) {\n  return m.channel === 'email' && m.email && m.model_used !== 'failed';\n});\nreturn emailMessages.map(function(m) {\n  return {\n    json: {\n      to: m.email,\n      subject: m.subject_line || 'Following up from OyeLabs',\n      body: m.message_body,\n      business_name: m.business_name,\n      place_id: m.place_id\n    }\n  };\n});"
+        "jsCode": "// [DORMANT] Splits outreach summary into one item per email lead\n// Enable this node + Gmail Send (Dormant) when ready to send\nvar data = $input.first().json;\nvar emailMessages = (data.messages || []).filter(function(m) {\n  return m.channel === 'email' && m.email && m.model_used !== 'failed';\n});\nreturn emailMessages.map(function(m) {\n  return {\n    json: {\n      to: m.email,\n      subject: m.subject_line || 'Following up',\n      body: m.message_body,\n      business_name: m.business_name,\n      place_id: m.place_id\n    }\n  };\n});"
       }
     },
     {
@@ -402,5 +402,6 @@
     "executionOrder": "v1",
     "saveDataSuccessExecution": "all",
     "saveManualExecutions": true
-  }
+  },
+  "pinData": {}
 }
