@@ -497,3 +497,25 @@ LEFT JOIN (
 
 -- Let signed-in users read the view (RLS on base tables does the scoping)
 GRANT SELECT ON leads_full TO authenticated;
+
+-- ============================================================
+-- REALTIME
+-- ------------------------------------------------------------
+-- Stream row changes to the dashboard. RLS applies to Realtime too, so a
+-- user only receives changes to their own rows. REPLICA IDENTITY FULL puts
+-- owner_id on UPDATE/DELETE events so the policy can be evaluated there.
+-- ============================================================
+
+DO $$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['leads','lead_enrichment','scrape_runs','lead_outreach'] LOOP
+    EXECUTE format('ALTER TABLE public.%I REPLICA IDENTITY FULL;', t);
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_publication_tables
+      WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = t
+    ) THEN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I;', t);
+    END IF;
+  END LOOP;
+END $$;

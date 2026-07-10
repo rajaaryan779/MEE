@@ -6,7 +6,9 @@
 2. Open the SQL Editor and run **`database/schema.sql`** (fresh install).
    - Already running the old single-tenant schema? Run
      **`database/migrations/002_multi_tenancy.sql`** instead — read its header
-     first and set the backfill owner UUID.
+     first and set the backfill owner UUID — then **`003_realtime.sql`** to
+     enable live dashboard updates. (`schema.sql` already includes both for
+     fresh installs.)
 3. Note your project ref (in the project URL), the **anon/publishable key**,
    and the **service-role key** (Settings → API).
 

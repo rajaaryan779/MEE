@@ -97,7 +97,7 @@ Full walkthrough: [`docs/setup.md`](docs/setup.md).
 
 - [ ] Wire the n8n workflow changes on a live instance and run the two-user
       isolation test (see the multi-tenancy doc).
-- [ ] Real-time dashboard updates via Supabase Realtime.
+- [x] Real-time dashboard updates via Supabase Realtime.
 - [ ] Email sequences + reply detection.
 - [ ] Multi-provider LLM fallback (Groq → Gemini).
 - [ ] Test suite + CI.

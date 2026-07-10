@@ -1,20 +1,24 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { getTier } from "@/lib/types"
 import type { Lead } from "@/lib/types"
+import { useRealtimeReload } from "@/lib/hooks/use-realtime-reload"
 
 export function InsightsClient() {
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    supabase.from("leads_full").select("*").then(({ data }) => {
-      setLeads(data || [])
-      setLoading(false)
-    })
+  const reload = useCallback(async () => {
+    const { data } = await supabase.from("leads_full").select("*")
+    setLeads(data || [])
+    setLoading(false)
   }, [])
+
+  useEffect(() => { reload() }, [reload])
+  // Keep analytics live as leads are scraped/enriched.
+  useRealtimeReload(["leads", "lead_enrichment"], reload)
 
   if (loading) {
     return (

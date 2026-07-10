@@ -167,6 +167,10 @@ import { LeadDetailPanel } from "./lead-detail-panel"
 import { BulkActionBar } from "./bulk-action-bar"
 import { GenerateOutreachModal } from "@/components/outreach/generate-outreach-modal"
 import { getTier } from "@/lib/types"
+import { useRealtimeReload } from "@/lib/hooks/use-realtime-reload"
+
+// Tables whose changes should refresh the leads dashboard live.
+const REALTIME_TABLES = ["leads", "lead_enrichment", "scrape_runs"]
 
 const DEFAULT_FILTERS: Filters = {
   search: "",
@@ -229,6 +233,7 @@ export function LeadsPageClient() {
   const [runs, setRuns] = useState<RunRecord[]>([])
   const [pendingRun, setPendingRun] = useState<PendingRun | null>(null)
   const [bannerDismissed, setBannerDismissed] = useState(false)
+  const [live, setLive] = useState(false)
 
   // ── Near-me location & distances ─────────────────────────────
   const [nearMeLocation, setNearMeLocation] = useState<{ lat: number; lng: number } | null>(null)
@@ -258,8 +263,25 @@ export function LeadsPageClient() {
     setRuns(data || [])
   }, [])
 
+  // Silent refetch (no skeleton flash) — used by realtime so the table
+  // updates in place instead of collapsing to a loading state.
+  const silentReload = useCallback(async () => {
+    const { data } = await supabase
+      .from("leads_full")
+      .select("*")
+      .order("lead_quality_score", { ascending: false, nullsFirst: false })
+    if (data) setLeads(data)
+  }, [])
+
   useEffect(() => { load() }, [load])
   useEffect(() => { loadRuns() }, [loadRuns])
+
+  // ── Live updates: leads stream in as n8n scrapes/enriches ────
+  useRealtimeReload(
+    REALTIME_TABLES,
+    () => { silentReload(); loadRuns() },
+    { onStatus: setLive },
+  )
 
   // ── Auto-request near-me location on mount ───────────────────
   useEffect(() => {
@@ -553,7 +575,10 @@ export function LeadsPageClient() {
       )}
 
       {/* Greeting */}
-      <div className="animate-fade-in"><Greeting leads={leads} /></div>
+      <div className="animate-fade-in flex items-start justify-between gap-4">
+        <Greeting leads={leads} />
+        <LiveIndicator live={live} />
+      </div>
 
       {/* Stats */}
       {!loading && leads.length > 0 && (
@@ -665,6 +690,29 @@ export function LeadsPageClient() {
         lead={outreachTarget}
         onComplete={load}
       />
+    </div>
+  )
+}
+
+function LiveIndicator({ live }: { live: boolean }) {
+  return (
+    <div
+      className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full mt-1"
+      style={{
+        background: live ? "rgba(22,163,74,0.08)" : "rgba(120,120,120,0.07)",
+        color: live ? "#15803d" : "#6b7280",
+        border: `1px solid ${live ? "rgba(22,163,74,0.22)" : "rgba(120,120,120,0.16)"}`,
+      }}
+      title={live ? "Live — new leads appear automatically" : "Connecting to live updates…"}
+    >
+      <span
+        className={live ? "live-dot" : ""}
+        style={{
+          width: 7, height: 7, borderRadius: "9999px",
+          background: live ? "#16a34a" : "#9ca3af", display: "inline-block",
+        }}
+      />
+      {live ? "Live" : "Offline"}
     </div>
   )
 }
